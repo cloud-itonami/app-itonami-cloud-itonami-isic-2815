@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-2815
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.ovenfurnaceplantoperations.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-2815")
+  (:iri-base "https://itonami.cloud/ns/oven-furnace-plant-operations#")
+
+  (class :oven-furnace-plant-operations/ProductionBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:oven-furnace-plant-operations/DomainGovernedArtifact])
+    (:primary-key :oven-furnace-plant-operations/batchId)
+    (:required [:oven-furnace-plant-operations/batchId :oven-furnace-plant-operations/productType :oven-furnace-plant-operations/quantity :oven-furnace-plant-operations/defectRate :oven-furnace-plant-operations/startedAt :oven-furnace-plant-operations/completedAt :oven-furnace-plant-operations/concernId])
+    (:invariant "Every ProductionBatch must have at least one ThermalTestRecord with passStatus=true before it can be linked to a ShipmentOrder.")
+    (:meaning "Invariant"))
+
+  (class :oven-furnace-plant-operations/ThermalTestRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:oven-furnace-plant-operations/DomainGovernedArtifact])
+    (:primary-key :oven-furnace-plant-operations/testId)
+    (:required [:oven-furnace-plant-operations/testId :oven-furnace-plant-operations/peakTemperatureCelsius :oven-furnace-plant-operations/holdDurationSeconds :oven-furnace-plant-operations/passStatus :oven-furnace-plant-operations/testedAt :oven-furnace-plant-operations/batchId])
+    (:invariant "A ProductionBatch cannot be dispatched via ShipmentOrder while any unresolved SafetyConcern with severity 'high' or 'critical' is linked to")
+    (:meaning "Governor Constraint"))
+
+  (class :oven-furnace-plant-operations/EquipmentMaintenanceSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:oven-furnace-plant-operations/DomainGovernedArtifact])
+    (:primary-key :oven-furnace-plant-operations/scheduleId)
+    (:required [:oven-furnace-plant-operations/scheduleId :oven-furnace-plant-operations/equipmentName :oven-furnace-plant-operations/maintenanceType :oven-furnace-plant-operations/scheduledDate :oven-furnace-plant-operations/completed :oven-furnace-plant-operations/operatorId])
+    (:invariant "EquipmentMaintenanceSchedule entries must be scheduled at least every 90 days; the Governor rejects any gap exceeding this interval.")
+    (:meaning "Scheduling Rule"))
+
+  (class :oven-furnace-plant-operations/SafetyConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:oven-furnace-plant-operations/DomainGovernedArtifact])
+    (:primary-key :oven-furnace-plant-operations/concernId)
+    (:required [:oven-furnace-plant-operations/concernId :oven-furnace-plant-operations/severity :oven-furnace-plant-operations/category :oven-furnace-plant-operations/description :oven-furnace-plant-operations/flaggedAt :oven-furnace-plant-operations/resolved :oven-furnace-plant-operations/operatorId])
+    (:invariant "Only a PlantOperator with certificationLevel 'senior' or above may flag a SafetyConcern with severity 'critical' or dispatch a ShipmentOrder")
+    (:meaning "Access Control"))
+
+  (class :oven-furnace-plant-operations/ShipmentOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:oven-furnace-plant-operations/DomainGovernedArtifact])
+    (:primary-key :oven-furnace-plant-operations/orderId)
+    (:required [:oven-furnace-plant-operations/orderId :oven-furnace-plant-operations/destinationRegion :oven-furnace-plant-operations/unitCount :oven-furnace-plant-operations/shippedAt :oven-furnace-plant-operations/delivered :oven-furnace-plant-operations/batchId])
+    (:invariant "All state transitions across objectTypes are recorded as append-only entries in the audit ledger; no property may be retroactively modified.")
+    (:meaning "Immutability"))
+
+  (class :oven-furnace-plant-operations/PlantOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:oven-furnace-plant-operations/DomainGovernedArtifact])
+    (:primary-key :oven-furnace-plant-operations/operatorId)
+    (:required [:oven-furnace-plant-operations/operatorId :oven-furnace-plant-operations/displayName :oven-furnace-plant-operations/certificationLevel :oven-furnace-plant-operations/active])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A qualified human operator responsible for coordinating and governing plant operations."))
+
+  (relation :oven-furnace-plant-operations/batchContainsThermalTest
+    (:from :oven-furnace-plant-operations/ProductionBatch)
+    (:to :oven-furnace-plant-operations/ThermalTestRecord)
+    (:foreign-key :oven-furnace-plant-operations/batchId))
+
+  (relation :oven-furnace-plant-operations/batchLinkedToShipment
+    (:from :oven-furnace-plant-operations/ProductionBatch)
+    (:to :oven-furnace-plant-operations/ShipmentOrder)
+    (:foreign-key :oven-furnace-plant-operations/batchId))
+
+  (relation :oven-furnace-plant-operations/safetyConcernAffectsBatch
+    (:from :oven-furnace-plant-operations/SafetyConcern)
+    (:to :oven-furnace-plant-operations/ProductionBatch)
+    (:foreign-key :oven-furnace-plant-operations/concernId))
+
+  (relation :oven-furnace-plant-operations/operatorManagesEquipment
+    (:from :oven-furnace-plant-operations/PlantOperator)
+    (:to :oven-furnace-plant-operations/EquipmentMaintenanceSchedule)
+    (:foreign-key :oven-furnace-plant-operations/operatorId))
+
+  (relation :oven-furnace-plant-operations/operatorFlagsConcern
+    (:from :oven-furnace-plant-operations/PlantOperator)
+    (:to :oven-furnace-plant-operations/SafetyConcern)
+    (:foreign-key :oven-furnace-plant-operations/operatorId))
+
+  (action :oven-furnace-plant-operations/log-production-batch
+    (:target :oven-furnace-plant-operations/ProductionBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update a production batch record with product type, quantity and defect rate data."))
+
+  (action :oven-furnace-plant-operations/record-thermal-test-result
+    (:target :oven-furnace-plant-operations/ThermalTestRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log the outcome of a thermal test including peak temperature, hold duration and pass/fail status."))
+
+  (action :oven-furnace-plant-operations/flag-safety-concern
+    (:target :oven-furnace-plant-operations/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raise a new safety concern with severity and category for combustion, thermal or equipment hazards."))
+
+  (action :oven-furnace-plant-operations/schedule-equipment-maintenance
+    (:target :oven-furnace-plant-operations/EquipmentMaintenanceSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a maintenance schedule entry for fabrication, assembly or thermal-test-bench equipment."))
+
+  (action :oven-furnace-plant-operations/dispatch-shipment-order
+    (:target :oven-furnace-plant-operations/ShipmentOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a shipment order as dispatched and record the destination region and unit count."))
+
+)
