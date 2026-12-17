@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProductionBatch } from './ProductionBatch.js';
+import type { Isic2815SchemeEntry } from './Isic2815SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ThermalTestRecord {
+export namespace Isic2815Receipt {
   export type PropertyKeys =
-    | 'batchId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'holdDurationSeconds'
-    | 'passStatus'
-    | 'peakTemperatureCelsius'
-    | 'testedAt'
-    | 'testId'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly parentBatch: $SingleLinkAccessor<ProductionBatch>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic2815SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BatchId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly batchId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +70,39 @@ export namespace ThermalTestRecord {
     /**
      *   property status: active
      *
-     *   display name: 'HoldDurationSeconds'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly holdDurationSeconds: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PassStatus'
+     *   display name: 'ReceiptId'
      */
-    readonly passStatus: $PropType['boolean'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'PeakTemperatureCelsius'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly peakTemperatureCelsius: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TestedAt'
+     *   display name: 'RootCid'
      */
-    readonly testedAt: $PropType['timestamp'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TestId'
+     *   display name: 'SchemeEntryId'
      */
-    readonly testId: $PropType['string'];
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace ThermalTestRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ThermalTestRecord, ThermalTestRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic2815Receipt, Isic2815Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ThermalTestRecord.Props = keyof ThermalTestRecord.Props,
-  > = $Osdk.Instance<ThermalTestRecord, OPTIONS, K>;
+    K extends keyof Isic2815Receipt.Props = keyof Isic2815Receipt.Props,
+  > = $Osdk.Instance<Isic2815Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ThermalTestRecord.Props = keyof ThermalTestRecord.Props,
+    K extends keyof Isic2815Receipt.Props = keyof Isic2815Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ThermalTestRecord extends $ObjectTypeDefinition {
+export interface Isic2815Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ThermalTestRecord';
-  primaryKeyApiName: 'testId';
+  apiName: 'Isic2815Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ThermalTestRecord.ObjectSet;
-    props: ThermalTestRecord.Props;
-    linksType: ThermalTestRecord.Links;
-    strictProps: ThermalTestRecord.StrictProps;
-    requiredProps: 'testId';
-    apiName: 'ThermalTestRecord';
-    description: 'A record of thermal testing performed on a unit or batch to verify combustion safety and thermal performance.';
-    displayName: 'Thermal Test Record';
+    objectSet: Isic2815Receipt.ObjectSet;
+    props: Isic2815Receipt.Props;
+    linksType: Isic2815Receipt.Links;
+    strictProps: Isic2815Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic2815Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-2815.';
+    displayName: 'ISIC-2815 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,24 @@ export interface ThermalTestRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentBatch: $ObjectMetadata.Link<ProductionBatch, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic2815SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'testId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BatchId'
+       *   display name: 'CanonicalTargetId'
        */
-      batchId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +205,39 @@ export interface ThermalTestRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HoldDurationSeconds'
+       *   display name: 'OntologyVerificationState'
        */
-      holdDurationSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PassStatus'
+       *   display name: 'ReceiptId'
        */
-      passStatus: $PropertyDef<'boolean', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PeakTemperatureCelsius'
+       *   display name: 'RepositoryAnchorId'
        */
-      peakTemperatureCelsius: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TestedAt'
+       *   display name: 'RootCid'
        */
-      testedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TestId'
+       *   display name: 'SchemeEntryId'
        */
-      testId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface ThermalTestRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ThermalTestRecord';
+    rid: 'ri.Isic2815Receipt';
     status: 'ACTIVE';
-    titleProperty: 'testId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ThermalTestRecord = {
+export const Isic2815Receipt = {
   type: 'object',
-  apiName: 'ThermalTestRecord',
+  apiName: 'Isic2815Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'testId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ThermalTestRecord',
+    rid: 'ri.Isic2815Receipt',
   },
-} satisfies ThermalTestRecord & { internalDoNotUseMetadata: { rid: string } } as ThermalTestRecord;
+} satisfies Isic2815Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic2815Receipt;
